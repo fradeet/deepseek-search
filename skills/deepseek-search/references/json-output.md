@@ -78,7 +78,7 @@ directory so results never overwrite user files; clean it on exit (POSIX):
 ```sh
 work=$(mktemp -d) || exit 1
 trap 'rm -rf "$work"' EXIT
-node "$SCRIPT" search 'Node.js' -n 5 -f json -o "$work/results.json" &&
+node "$SCRIPT" search 'Node.js' -n 10 -f json -o "$work/results.json" &&
   node -e 'const d=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); console.log(d.results.map(r=>r.url).join("\n"))' "$work/results.json"
 ```
 
@@ -114,7 +114,7 @@ $work = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
 New-Item -ItemType Directory -Path $work | Out-Null
 try {
   $file = Join-Path $work 'results.json'
-  & node $script search 'Node.js' -n 5 -f json -o $file
+  & node $script search 'Node.js' -n 10 -f json -o $file
   if ($LASTEXITCODE -ne 0) { throw 'Search failed; inspect stderr' }
   & node -e 'const d=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); console.log(d.results.map(r=>r.url).join("\n"))' $file
 } finally { Remove-Item -Recurse -Force $work }

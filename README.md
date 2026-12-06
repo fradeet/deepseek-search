@@ -16,7 +16,7 @@ commands are **release targets**, not a claim that version 0.1.0 is published.
 ```sh
 npm install -g @fradeet/deepseek-search
 # Or temporary execution:
-npx @fradeet/deepseek-search search 'Node.js CLI' -n 5
+npx @fradeet/deepseek-search search 'Node.js CLI' -n 10
 npx --package=@fradeet/deepseek-search ds-search --version
 ```
 
@@ -46,19 +46,19 @@ make potentially billable requests; `--help`, `--version`, and `doctor` do not.
 ```sh
 ds-search --help
 ds-search doctor
-ds-search search 'DeepSeek API' --site github.com --site huggingface.co --lang zh,en -n 5
+ds-search search 'DeepSeek API' --site github.com --site huggingface.co --lang zh,en -n 10
 ds-search search 'Node.js CLI' --min-score 1.5 --min-authority 3 -f json
 ds-search fetch 'https://example.com/article' --max-chars 12000 -f json
 ds-search fetch 'https://example.com/article' -f markdown -o article.md
 # Query starting with '-': options before the separator.
-ds-search search -n 5 -f json -- '-excluded keyword'
+ds-search search -n 10 -f json -- '-excluded keyword'
 # Explicit opt-in probe: ONE Search, count=1, retries=0; may incur a charge.
 ds-search doctor --online
 ```
 
-Skill equivalent: `node "$SCRIPT" search 'DeepSeek API' -n 5 -f json` where SCRIPT
+Skill equivalent: `node "$SCRIPT" search 'DeepSeek API' -n 10 -f json` where SCRIPT
 is its resolved absolute script path. Keep the current working directory. Pass
-queries/URLs as independent argv; PowerShell: `& node $script search $query -n 5
+queries/URLs as independent argv; PowerShell: `& node $script search $query -n 10
 -f json`, then inspect `$LASTEXITCODE`. Missing Node/key is reported, never
 installed automatically by the Skill.
 

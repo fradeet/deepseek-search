@@ -158,3 +158,4 @@ vite.config.ts.timestamp-*
 
 # Generated local build/test/release output
 .test-build/
+.DS_Store

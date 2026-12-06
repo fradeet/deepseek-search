@@ -199,7 +199,7 @@ Commander 负责命令、参数语法、未知参数、帮助与版本；使用 
 示例：
 
 ```sh
-ds-search search 'DeepSeek' --site github.com --site huggingface.co --lang zh,en -n 5
+ds-search search 'DeepSeek' --site github.com --site huggingface.co --lang zh,en -n 10
 # query: DeepSeek site:github.com OR site:huggingface.co lang:zh,en
 ```
 
@@ -457,7 +457,7 @@ metadata:
 
 ```sh
 # SCRIPT 为已定位的 Skill 脚本绝对路径
-node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
+node "$SCRIPT" search 'Node.js' -n 10 -f json -o results.json && \
   node -e 'const d=JSON.parse(require("node:fs").readFileSync(process.argv[1],"utf8")); console.log(d.results.map(r=>r.url).join("\n"))' results.json
 ```
 

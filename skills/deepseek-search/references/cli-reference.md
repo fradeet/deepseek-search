@@ -1,7 +1,7 @@
 # CLI reference
 
-npm CLI: `ds-search search 'query' -n 5 -f json`.
-Skill equivalent: `node "$SCRIPT" search 'query' -n 5 -f json`, where SCRIPT is
+npm CLI: `ds-search search 'query' -n 10 -f json`.
+Skill equivalent: `node "$SCRIPT" search 'query' -n 10 -f json`, where SCRIPT is
 this Skill's absolute `scripts/ds-search.mjs` path. Node >=22, key in
 DEEPSEEK_API_KEY, network to api.deepseek.com. Skill needs no npm or global CLI.
 

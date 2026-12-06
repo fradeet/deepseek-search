@@ -15,7 +15,7 @@
 
 ```sh
 npm install -g @fradeet/deepseek-search
-npx @fradeet/deepseek-search search 'Node.js CLI' -n 5
+npx @fradeet/deepseek-search search 'Node.js CLI' -n 10
 npx --package=@fradeet/deepseek-search ds-search --version
 npx skills add fradeet/deepseek-search --skill deepseek-search
 npx skills add fradeet/deepseek-search --list
@@ -36,18 +36,18 @@ skills.sh 收录由其实际发现机制决定，不保证立即出现在排行�
 ```sh
 ds-search --help
 ds-search doctor
-ds-search search 'DeepSeek API' --site github.com --site huggingface.co --lang zh,en -n 5
+ds-search search 'DeepSeek API' --site github.com --site huggingface.co --lang zh,en -n 10
 ds-search search 'Node.js CLI' --min-score 1.5 --min-authority 3 -f json
 ds-search fetch 'https://example.com/article' --max-chars 12000 -f json
 ds-search fetch 'https://example.com/article' -f markdown -o article.md
-ds-search search -n 5 -f json -- '-排除词 查询'
+ds-search search -n 10 -f json -- '-排除词 查询'
 # 显式联网探测：一次 Search，count=1，retries=0，可能收费。
 ds-search doctor --online
 ```
 
-Skill 等价调用 `node "$SCRIPT" search '查询' -n 5 -f json`，SCRIPT 为内置脚本的
+Skill 等价调用 `node "$SCRIPT" search '查询' -n 10 -f json`，SCRIPT 为内置脚本的
 绝对路径，不改变用户工作目录。查询/URL 使用独立 argv 或正确引用。
-PowerShell 使用 `& node $script search $query -n 5 -f json` 并检查 `$LASTEXITCODE`。
+PowerShell 使用 `& node $script search $query -n 10 -f json` 并检查 `$LASTEXITCODE`。
 缺少 Node/密钥时报告条件，不自动安装 CLI。
 
 Search 参数：`-n/--count`（默认 10，1–50 整数）、`-q/--question`、

@@ -32,17 +32,17 @@ do not guarantee factual truth.
 Examples below use SCRIPT as the resolved absolute script path (POSIX shell):
 
 ```sh
-node "$SCRIPT" search 'DeepSeek API' -n 5 -f markdown
-node "$SCRIPT" search 'Node.js CLI' --site nodejs.org -n 5 --format json
+node "$SCRIPT" search 'DeepSeek API' -n 10 -f markdown
+node "$SCRIPT" search 'Node.js CLI' --site nodejs.org -n 10 --format json
 node "$SCRIPT" fetch 'https://example.com/article' -f markdown --max-chars 12000
 node "$SCRIPT" fetch 'https://example.com/article' --format json
 # Leading dash query: place options first, then the argument separator.
-node "$SCRIPT" search -n 5 -f json -- '-unwanted term'
+node "$SCRIPT" search -n 10 -f json -- '-unwanted term'
 ```
 
 Pass search terms and URLs as quoted arguments or separate argv, never interpolate
 external text into shell program source. PowerShell: `& node $script search
-$query -n 5 -f json`, then check `$LASTEXITCODE`.
+$query -n 10 -f json`, then check `$LASTEXITCODE`.
 
 Prefer explicit `-f markdown` for reading and `-f json` for deterministic
 extraction, filtering, sorting, deduplication and merging; user configuration may
