@@ -10,7 +10,7 @@ compatibility: >-
   Requires Node.js 22+, DEEPSEEK_API_KEY, and network access to
   api.deepseek.com. The bundled script needs no npm dependencies.
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 Locate this Skill's actual installed directory. Resolve `scripts/ds-search.mjs`

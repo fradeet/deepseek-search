@@ -23775,7 +23775,7 @@ async function doctor(input2, version3) {
 }
 
 // src/cli.ts
-var version2 = true ? "0.1.0" : "0.0.0-development";
+var version2 = true ? "0.1.1" : "0.0.0-development";
 var program2 = new Command().name("ds-search").description("DeepSeek web search and fetch").version(version2).exitOverride().configureOutput({ writeErr: () => {
 } });
 program2.allowExcessArguments(false);
