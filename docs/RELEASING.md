@@ -20,10 +20,12 @@ publication protocol; this does not introduce an npm runtime dependency.
    installation and CLI/Skill hashes, and preserves it in dist/. Save its digest.
    Default tests are offline mocks, never real API compatibility evidence.
 3. Commit generated Skill, metadata, licenses and notices together with source
-   (only after reviewing all changes). CI on Linux/macOS/Windows and Node 22.0.0
-   plus newer supported versions must pass. Tag this same commit v0.1.0 only
-   with release authorization. The manual release workflow must be dispatched
-   on that tag, not a branch. Default publish=false only prepares an archive.
+   (only after reviewing all changes). Run the local checks above, then create
+   and push the version tag (e.g. v0.1.0) only with release authorization. CI
+   runs only on pushed v* tags, not branch pushes or pull requests. Wait for
+   Linux/macOS/Windows and Node 22.0.0/newer checks to pass before dispatching
+   the manual release workflow on that same tag. Default publish=false only
+   prepares an archive.
 4. First publication may precede the npm settings needed for Trusted Publishing.
    If so, after explicit owner authorization, use npm login and npm whoami with
    current npm 2FA requirements, then publish **the accepted tarball**, not a

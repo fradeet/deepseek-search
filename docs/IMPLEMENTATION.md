@@ -173,3 +173,18 @@ Verification after migration:
 Official references: https://pnpm.io/10.x/cli/pack and
 https://pnpm.io/10.x/settings#onlybuiltdependencies. Publishing and remote CI
 remain unexecuted; all previously recorded external release gates still apply.
+
+
+## Authorized CI trigger change (2026-12-06)
+
+CI now triggers only on pushed tags matching `v*`, such as `v0.1.0`. Branch
+pushes and pull requests no longer trigger it. The existing six-job matrix and
+all checks are unchanged. Release preparation/publication remains manually
+triggered with its existing authorization guards. Release instructions now
+require local checks before authorized tag push, then successful tag CI before
+manual release dispatch.
+
+Validated workflow YAML and compared the job definitions with the previous
+version; no job or release workflow changes. No tag was pushed or remote CI run.
+Official trigger semantics:
+https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#onpushbranchestagsbranches-ignoretags-ignore
