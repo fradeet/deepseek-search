@@ -1,6 +1,6 @@
 {
   "name": "@fradeet/deepseek-search",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "DeepSeek Search and Fetch CLI with a self-contained Agent Skill",
   "type": "module",
   "bin": {
