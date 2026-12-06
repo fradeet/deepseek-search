@@ -1,0 +1,10 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const pkg=JSON.parse(readFileSync('package.json','utf8'));
+assert.equal(process.env.GITHUB_REPOSITORY,'fradeet/deepseek-search');
+assert.equal(process.env.GITHUB_REF,`refs/tags/v${pkg.version}`);
+assert.equal(pkg.name,'@fradeet/deepseek-search');
+assert.equal(pkg.publishConfig.registry,'https://registry.npmjs.org/');
+assert.equal(pkg.publishConfig.access,'public');
+assert.equal(pkg.private,undefined);
+console.log(`Release identity verified: ${pkg.name}@${pkg.version}`);

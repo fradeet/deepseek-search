@@ -1,0 +1,82 @@
+name: Release preparation and authorized publication
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified tarball (requires owner authorization and configured OIDC)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  prepare:
+    if: github.repository == 'fradeet/deepseek-search' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          registry-url: https://registry.npmjs.org/
+      - run: node scripts/check-release.mjs
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run verify:bundle
+      - run: node scripts/check-generated.mjs
+      - run: npm audit --include=dev --audit-level=high --registry=https://registry.npmjs.org/
+      - run: npm pack --dry-run
+      - run: node scripts/verify-package.mjs
+      - name: Record verified archive digest
+        run: cd dist && sha256sum *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verified-npm-archive
+          path: |
+            dist/*.tgz
+            dist/SHA256SUMS
+          if-no-files-found: error
+  publish:
+    needs: prepare
+    if: inputs.publish && vars.ENABLE_NPM_PUBLISH == 'true' && github.repository == 'fradeet/deepseek-search' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: npm-release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org/
+      - run: node scripts/check-release.mjs
+      - uses: actions/download-artifact@v4
+        with:
+          name: verified-npm-archive
+          path: verified
+      - name: Require modern npm and OIDC, without token fallback
+        shell: bash
+        env:
+          NODE_AUTH_TOKEN: ''
+          NPM_TOKEN: ''
+        run: |
+          npm install --global npm@11 --registry=https://registry.npmjs.org/
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_URL"
+          test -n "$ACTIONS_ID_TOKEN_REQUEST_TOKEN"
+          test -z "$NODE_AUTH_TOKEN"
+          test -z "$NPM_TOKEN"
+          cd verified
+          sha256sum --check SHA256SUMS
+          echo 'registry=https://registry.npmjs.org/' > "$RUNNER_TEMP/oidc.npmrc"
+      - name: Publish the exact accepted archive
+        shell: bash
+        env:
+          NPM_CONFIG_USERCONFIG: ${{ runner.temp }}/oidc.npmrc
+          NODE_AUTH_TOKEN: ''
+          NPM_TOKEN: ''
+        run: npm publish verified/*.tgz --access public --registry=https://registry.npmjs.org/ --provenance
+      - name: Confirm public registry metadata
+        run: npm view @fradeet/deepseek-search@${GITHUB_REF_NAME#v} name version bin repository.url --registry=https://registry.npmjs.org/

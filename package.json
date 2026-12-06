@@ -1,0 +1,46 @@
+{
+  "name": "@fradeet/deepseek-search",
+  "version": "0.1.0",
+  "description": "DeepSeek Search and Fetch CLI with a self-contained Agent Skill",
+  "type": "module",
+  "bin": {
+    "ds-search": "./dist/ds-search.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "files": [
+    "dist/ds-search.mjs",
+    "README.md",
+    "README.zh-CN.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fradeet/deepseek-search.git"
+  },
+  "homepage": "https://github.com/fradeet/deepseek-search#readme",
+  "bugs": {
+    "url": "https://github.com/fradeet/deepseek-search/issues"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "node scripts/test.mjs",
+    "verify:bundle": "node scripts/verify-bundle.mjs",
+    "prepack": "npm run typecheck && npm run build && npm run verify:bundle"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.7",
+    "commander": "14.0.3",
+    "esbuild": "0.28.2",
+    "typescript": "7.0.2",
+    "zod": "4.6.7"
+  }
+}

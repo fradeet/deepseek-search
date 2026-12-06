@@ -1,0 +1,31 @@
+name: CI
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  checks:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22.0.0', '24']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          registry-url: https://registry.npmjs.org/
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+      - run: npm test
+      - run: npm run verify:bundle
+      - run: node scripts/check-generated.mjs
+      - run: npm pack --dry-run
+      - run: node scripts/verify-package.mjs
+      # Commander and Zod are devDependencies but ship inside the executable.
+      - run: npm audit --include=dev --audit-level=high --registry=https://registry.npmjs.org/
