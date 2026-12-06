@@ -17,6 +17,27 @@ export function sandbox(t, entry = cli) {
     {cwd:dir,env:{...env,...extra},encoding:'utf8'})};
 }
 const doc = r => { assert.equal(r.status,0,r.stderr); assert.equal(r.stderr,''); return JSON.parse(r.stdout); };
+test('Search Markdown stays readable in CLI, files and standalone Skill; JSON/raw stay original',t=>{
+  const url='https://www.alfredapp.com/help/why-choose-alfred/#1';
+  const summary='# Why Choose Alfred?\nAn award-winning app.\n- Search your Mac\n## Snippets &amp; Text Expansion\n`C:\\Users\\name`';
+  const response={results:[{title:'Why Choose Alfred?',url,summary,snippet:'',content:'',
+    site_name:null,site_icon:null,date:null,rerank_score:1.7,authority:3}]};
+  const raw=' '+JSON.stringify(response)+'\n';
+  for(const entry of [cli,resolve('skills/deepseek-search/scripts/ds-search.mjs')]) {
+    const s=sandbox(t,entry), extra={MOCK_RAW:raw};
+    const r=s.run(['search','Alfred'],extra);
+    assert.equal(r.status,0,r.stderr);assert.equal(r.stderr,'');
+    assert.ok(r.stdout.includes('- URL: '+url+'\n'));
+    assert.ok(r.stdout.endsWith(summary+'\n'));
+    const path=join(s.dir,'result.md');
+    const file=s.run(['search','Alfred','-o',path],extra);
+    assert.equal(file.status,0,file.stderr);assert.equal(file.stdout,'');
+    assert.equal(readFileSync(path,'utf8'),r.stdout);
+    assert.equal(doc(s.run(['search','Alfred','-f','json'],extra)).results[0].summary,summary);
+    const original=s.run(['search','Alfred','-f','raw'],extra);
+    assert.equal(original.status,0,original.stderr);assert.equal(original.stdout,raw);
+  }
+});
 test('search/fetch process outputs, filters, flags and raw bytes',t=>{
   const s=sandbox(t);
   const data=doc(s.run(['search','native OR term','--site','a.com','--site','b.com','-n','1','-f','json']));

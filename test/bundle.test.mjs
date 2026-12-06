@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { cpSync, mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 const preload=resolve('test/fixtures/mock-fetch.mjs');
+const {version}=JSON.parse(readFileSync('package.json','utf8'));
 test('standalone Skill has no adjacent package.json or node_modules and runs every command',t=>{
   const dir=mkdtempSync(join(tmpdir(),'ds-standalone-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
@@ -20,7 +21,7 @@ test('standalone Skill has no adjacent package.json or node_modules and runs eve
     const r=spawnSync(process.execPath,['--import',preload,script,...args],{cwd:dir,env,encoding:'utf8'});
     assert.equal(r.status,0,r.stderr);assert.equal(r.stderr,'');
     if(args.includes('json')) assert.ok(JSON.parse(r.stdout));
-    if(args[0]==='--version') assert.equal(r.stdout,'0.1.0\n');
+    if(args[0]==='--version') assert.equal(r.stdout,version+'\n');
   }
   const offline=spawnSync(process.execPath,['--import',preload,script,'doctor'],{cwd:dir,env:{...env,MOCK_FORBID_NETWORK:'1'},encoding:'utf8'});
   assert.equal(offline.status,0,offline.stderr);

@@ -23647,7 +23647,7 @@ function normalizeFetch(url2, response, max) {
 
 // src/formatters/markdown.ts
 function escapeMarkdown(value) {
-  return value.replace(/[\r\n\u0085\u2028\u2029]/gu, " ").replace(/[\u0000-\u001f\u007f-\u009f]/gu, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/([\\`*_{}\[\]()#+\-.!|])/g, "\\$1");
+  return value.replace(/[\r\n\u0085\u2028\u2029]/gu, " ").replace(/[\u0000-\u001f\u007f-\u009f]/gu, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/([\\`*_\[\]|])/g, "\\$1");
 }
 function searchMarkdown(data) {
   const parts = [`# Search Results: ${escapeMarkdown(data.query)}`, `${data.count} ${data.count === 1 ? "result" : "results"}`];
@@ -23657,8 +23657,8 @@ function searchMarkdown(data) {
 - Date: ${r.date ?? "Unknown"}
 - Score: ${r.rerank_score}/3
 - Authority: ${r.authority === -1 ? "Unknown" : `${r.authority}/4`}`,
-    // Escape external summary text, retaining paragraph boundaries and words.
-    r.summary.split(/\r?\n/).map(escapeMarkdown).join("\n")
+    // Like Fetch content, summaries are upstream Markdown, not inline labels.
+    r.summary
   );
   return parts.join("\n\n") + "\n";
 }
