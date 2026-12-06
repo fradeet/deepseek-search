@@ -54,7 +54,7 @@ that upstream content is complete.
 `config show -f json`:
 
 ```json
-{"count":10,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
+{"count":20,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
 ```
 
 All fields required: count integer 1–50, format markdown/json/raw, timeout integers

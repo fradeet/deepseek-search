@@ -431,7 +431,7 @@ metadata:
 正文必须覆盖：
 
 - 内置 `scripts/ds-search.mjs` 的定位及 `node <script> --version` 检查；没有 Node 或密钥时报告缺失条件，不自动安装 npm CLI，不打印密钥。
-- 搜索通常从 5 条开始；精炼关键词，最终 query 不超过 128 Unicode 字符；必要时按官方操作符缩小范围。
+- 搜索默认 20 条，SKILL.md 正文与示例不展示数量选项；精炼关键词，最终 query 不超过 128 Unicode 字符；必要时按官方操作符缩小范围。
 - 评估来源质量、时效与相关性，必要时 Fetch 原始网页，已有 URL 直接 Fetch；重要结论交叉核实并提供原始 URL。避免重复调用；一般研究可从 3 次 Search、5 次 Fetch 的软预算出发，不作为强制上限。
 - Markdown 默认用于阅读，JSON 用于确定性的筛选、排序、字段提取、去重、合并。提供 Search 和 Fetch 的 `--format json` / `-f json` 示例，并明确链接 `references/json-output.md`。Raw 仅用于诊断。
 - 调用时优先显式指定需要的格式（普通任务 `-f markdown`，结构化任务 `-f json`），避免用户配置改变默认格式。长网页按需 `--max-chars 12000`，不是 CLI 内置默认。
@@ -587,6 +587,8 @@ node "$SCRIPT" search 'Node.js' -n 10 -f json -o results.json && \
 - [x] 实现文件输出、统一退出码及文档化错误；不输出额外日志。
 - [x] 完成命令级集成测试与格式快照测试。
 
+- [x] 用户授权调整：Search 内置默认数量改为 20，并验证实际请求及配置优先级。
+
 ### 阶段 D：单文件与 Skill
 
 - [x] 实现 esbuild 构建及版本注入，生成并复制 `ds-search.mjs`。
@@ -594,6 +596,8 @@ node "$SCRIPT" search 'Node.js' -n 10 -f json -o results.json && \
 - [x] 生成第三方许可证声明，验证 Skill 目录自包含。
 - [x] 在独立临时目录（无 package.json、无 node_modules）执行全路径模拟测试。
 - [x] 检查 dist/Skill 哈希一致、CLI/Skill 版本一致。
+
+- [x] 同步默认数量 20、隐藏 SKILL.md 中的 -n，重新构建并验证两份产物一致。
 
 ### 阶段 E：验收与发布准备
 

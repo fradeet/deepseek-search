@@ -6,7 +6,7 @@ import { CliError, parse } from './errors.js';
 import { atomicWrite } from './output.js';
 import { EnvSchema } from './schemas/env.js';
 import { ConfigFields, ConfigKeySchema, EffectiveConfigSchema, PartialConfigSchema } from './schemas/config.js';
-const defaults = { count:10, format:'markdown', searchTimeout:30000, fetchTimeout:60000, retries:1 };
+const defaults = { count:20, format:'markdown', searchTimeout:30000, fetchTimeout:60000, retries:1 };
 export function configPath(env: NodeJS.ProcessEnv = process.env, platform: string = process.platform, home = homedir()) {
   const base = platform === 'win32' ? env.APPDATA || join(home, 'AppData', 'Roaming')
     : env.XDG_CONFIG_HOME && isAbsolute(env.XDG_CONFIG_HOME) ? env.XDG_CONFIG_HOME : join(home, '.config');

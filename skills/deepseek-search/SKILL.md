@@ -20,7 +20,7 @@ or DEEPSEEK_API_KEY is missing, report the missing prerequisite; never print the
 key or automatically install an npm CLI. No global ds-search, npm, node_modules,
 or jq is needed to run this script.
 
-Search usually starts with five results and focused keywords in any language.
+Search defaults to 20 results. Use focused keywords in any language.
 Final queries, including operators, must fit 128 Unicode characters. Use official
 operators to narrow scope; see [search syntax](references/search-syntax.md).
 A normal starting research budget is three Search and five Fetch calls, a soft
@@ -32,17 +32,17 @@ do not guarantee factual truth.
 Examples below use SCRIPT as the resolved absolute script path (POSIX shell):
 
 ```sh
-node "$SCRIPT" search 'DeepSeek API' -n 10 -f markdown
-node "$SCRIPT" search 'Node.js CLI' --site nodejs.org -n 10 --format json
+node "$SCRIPT" search 'DeepSeek API' -n 20 -f markdown
+node "$SCRIPT" search 'Node.js CLI' --site nodejs.org -n 20 --format json
 node "$SCRIPT" fetch 'https://example.com/article' -f markdown --max-chars 12000
 node "$SCRIPT" fetch 'https://example.com/article' --format json
 # Leading dash query: place options first, then the argument separator.
-node "$SCRIPT" search -n 10 -f json -- '-unwanted term'
+node "$SCRIPT" search -f json -- '-unwanted term'
 ```
 
 Pass search terms and URLs as quoted arguments or separate argv, never interpolate
 external text into shell program source. PowerShell: `& node $script search
-$query -n 10 -f json`, then check `$LASTEXITCODE`.
+$query -f json`, then check `$LASTEXITCODE`.
 
 Prefer explicit `-f markdown` for reading and `-f json` for deterministic
 extraction, filtering, sorting, deduplication and merging; user configuration may

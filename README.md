@@ -62,7 +62,7 @@ queries/URLs as independent argv; PowerShell: `& node $script search $query -n 1
 -f json`, then inspect `$LASTEXITCODE`. Missing Node/key is reported, never
 installed automatically by the Skill.
 
-Search options: `-n/--count` (10, 1–50), `-q/--question`, `--localization` (IP),
+Search options: `-n/--count` (20, 1–50), `-q/--question`, `--localization` (IP),
 repeatable `--site`, `--exclude-site`, `--exact`, `--exclude`, plus `--lang`,
 `--after`, `--before`, `--min-score` (0–3), `--min-authority` (integer 0–4).
 Operators append in that fixed order; dates are YYYY or real YYYY-MM-DD.
@@ -126,7 +126,7 @@ User path: Linux/macOS absolute $XDG_CONFIG_HOME or ~/.config, then
 same suffix. Allowed keys/defaults:
 
 ```json
-{"count":10,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
+{"count":20,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
 ```
 
 Partial files allowed; unknown keys/invalid JSON fail and are not overwritten.

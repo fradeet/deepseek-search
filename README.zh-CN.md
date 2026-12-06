@@ -50,7 +50,7 @@ Skill 等价调用 `node "$SCRIPT" search '查询' -n 10 -f json`，SCRIPT 为�
 PowerShell 使用 `& node $script search $query -n 10 -f json` 并检查 `$LASTEXITCODE`。
 缺少 Node/密钥时报告条件，不自动安装 CLI。
 
-Search 参数：`-n/--count`（默认 10，1–50 整数）、`-q/--question`、
+Search 参数：`-n/--count`（默认 20，1–50 整数）、`-q/--question`、
 `--localization`（IP）、可重复的 `--site`、`--exclude-site`、`--exact`、`--exclude`，
 以及 `--lang`、`--after`、`--before`、`--min-score`（0–3）、`--min-authority`（0–4 整数）。
 按 site、exclude-site、lang、after、before、exact、exclude 顺序追加操作符，
@@ -110,7 +110,7 @@ Linux/macOS 使用绝对 $XDG_CONFIG_HOME，否则 ~/.config，再加 deepseek-s
 Windows 使用 %APPDATA%，缺失时 ~/AppData/Roaming，再加相同后缀。允许的五个键和默认值：
 
 ```json
-{"count":10,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
+{"count":20,"format":"markdown","searchTimeout":30000,"fetchTimeout":60000,"retries":1}
 ```
 
 允许部分字段，未知字段或损坏 JSON 报错且不覆盖；set/unset 成功 stdout 为空，

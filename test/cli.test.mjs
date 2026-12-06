@@ -38,6 +38,14 @@ test('Search Markdown stays readable in CLI, files and standalone Skill; JSON/ra
     assert.equal(original.status,0,original.stderr);assert.equal(original.stdout,raw);
   }
 });
+test('CLI and standalone Skill send 20 results by default',t=>{
+  for(const entry of [cli,resolve('skills/deepseek-search/scripts/ds-search.mjs')]) {
+    const s=sandbox(t,entry), log=join(s.dir,'requests');
+    doc(s.run(['search','x','-f','json'],{MOCK_REQUEST_LOG:log}));
+    assert.deepEqual(JSON.parse(readFileSync(log,'utf8').trim()).body,
+      {query:'x',count:20,need_content:false});
+  }
+});
 test('search/fetch process outputs, filters, flags and raw bytes',t=>{
   const s=sandbox(t);
   const data=doc(s.run(['search','native OR term','--site','a.com','--site','b.com','-n','1','-f','json']));
@@ -75,7 +83,7 @@ test('configuration precedence, strict files, atomic updates and no key persiste
   const s=sandbox(t);
   const path=s.run(['config','path']).stdout.trim();
   assert.equal(path,join(s.dir,'deepseek-search','config.json'));
-  assert.equal(doc(s.run(['config','show','-f','json'])).count,10);
+  assert.equal(doc(s.run(['config','show','-f','json'])).count,20);
   assert.equal(s.run(['config','set','count','5']).stdout,'');
   assert.equal(doc(s.run(['config','show','-f','json'])).count,5);
   const log=join(s.dir,'requests');

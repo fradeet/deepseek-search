@@ -16,7 +16,7 @@ const common = (c: Command) => c.option('-f, --format <format>', 'markdown (defa
   .option('--retries <number>', 'Extra HTTP retries, 0–5 (default 1)');
 const collect = (value: string, previous: string[] = []) => [...previous, value];
 common(program.command('search <query>').description('Search the web without page bodies').allowExcessArguments(false))
-  .option('-n, --count <number>', 'Result count 1–50 (default 10)')
+  .option('-n, --count <number>', 'Result count 1–50 (default 20)')
   .option('-q, --question <text>', 'Original question, 1–128 Unicode characters')
   .option('--localization <ip>', 'Explicit IPv4 or IPv6')
   .option('--site <domain>', 'Include domain; repeatable', collect)

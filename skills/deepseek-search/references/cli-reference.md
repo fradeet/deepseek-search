@@ -12,7 +12,7 @@ nonblank. No content/body option exists; requests always use need_content=false.
 
 | Option | Short | Default / rule |
 | --- | --- | --- |
-| --count number | -n | 10; integer 1–50 |
+| --count number | -n | 20; integer 1–50 |
 | --question text | -q | omitted; original question 1–128 characters |
 | --localization ip | | omitted; IPv4/IPv6, never inferred |
 | --site domain | | repeatable; OR between included sites |
@@ -61,7 +61,7 @@ never persisted; no .env or cwd config is read. No custom base URL.
 `config path` prints the actual path. Linux/macOS use absolute XDG_CONFIG_HOME or
 ~/.config, then deepseek-search/config.json. Windows uses APPDATA, falling back
 to ~/AppData/Roaming. `config show [-f markdown|json]` prints merged nonsensitive
-settings. Defaults: count=10, format=markdown, searchTimeout=30000,
+settings. Defaults: count=20, format=markdown, searchTimeout=30000,
 fetchTimeout=60000, retries=1. `config set <key> <value>` and `config unset <key>`
 allow those five keys only; success stdout is empty. Unsetting absent key succeeds.
 Partial config is allowed; unknown fields or damaged JSON fail and are not
