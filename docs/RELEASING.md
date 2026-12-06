@@ -4,13 +4,17 @@ Release target: `@fradeet/deepseek-search` 0.1.0, CLI `ds-search`, Skill
 `deepseek-search`, tag `v0.1.0`, repository `fradeet/deepseek-search`. No actual
 release, publish, push or account setting change is authorized by implementation.
 
+Development/build/packing use pnpm 10.34.5 (packageManager pin). npm is retained
+for public consumer installation tests and the explicitly guarded npm OIDC
+publication protocol; this does not introduce an npm runtime dependency.
+
 1. Owner confirms MIT rights (including original GPL scaffold replacement), npm
    `fradeet` scope ownership, package availability/version, repository permissions
    and public visibility. `npm whoami` and `npm view @fradeet/deepseek-search
    --registry=https://registry.npmjs.org/` can assist but do not establish publish
    rights. Do not rename or overwrite a package when ownership is unclear.
-2. From a clean checkout run npm ci, typecheck, build, test, verify:bundle,
-   check-generated.mjs, npm audit --include=dev, npm pack --dry-run, then
+2. From a clean checkout run `pnpm install --frozen-lockfile`, typecheck, build, test, verify:bundle,
+   check-generated.mjs, pnpm audit --audit-level=high, pnpm pack --dry-run, then
    `node scripts/verify-package.mjs`. The latter inspects the exact archive file
    list, scoped identity, registry/public access, repository, bin, offline global
    installation and CLI/Skill hashes, and preserves it in dist/. Save its digest.

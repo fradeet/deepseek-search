@@ -152,13 +152,16 @@ Fetch target-domain limits. Pricing/limits can change; consult the
 
 ## Develop and release
 
+Development uses **pnpm 10.34.5**, pinned in `packageManager`, and `pnpm-lock.yaml`.
+Install that pnpm version before running the commands below.
+
 ```sh
-npm ci
-npm run typecheck
-npm run build
-npm test
-npm run verify:bundle
-npm pack --dry-run
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run build
+pnpm test
+pnpm run verify:bundle
+pnpm pack --dry-run
 node scripts/verify-package.mjs
 ```
 

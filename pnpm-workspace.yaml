@@ -1,0 +1,3 @@
+# esbuild needs its platform binary verified during installation.
+onlyBuiltDependencies:
+  - esbuild

@@ -14,20 +14,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-          cache: npm
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
           registry-url: https://registry.npmjs.org/
       - run: node scripts/check-release.mjs
-      - run: npm ci
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm test
-      - run: npm run verify:bundle
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run typecheck
+      - run: pnpm run build
+      - run: pnpm test
+      - run: pnpm run verify:bundle
       - run: node scripts/check-generated.mjs
-      - run: npm audit --include=dev --audit-level=high --registry=https://registry.npmjs.org/
-      - run: npm pack --dry-run
+      - run: pnpm audit --audit-level=high --registry=https://registry.npmjs.org/
+      - run: pnpm pack --dry-run
       - run: node scripts/verify-package.mjs
       - name: Record verified archive digest
         run: cd dist && sha256sum *.tgz > SHA256SUMS

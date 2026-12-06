@@ -6,18 +6,18 @@ import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 const temporary=mkdtempSync(join(tmpdir(),'ds-package-'));
 const npm=process.platform==='win32' ? 'npm.cmd' : 'npm';
+const pnpm=process.platform==='win32' ? 'pnpm.cmd' : 'pnpm';
 function run(command,args,options={}) {
-  const r=spawnSync(command,args,{encoding:'utf8',shell:process.platform==='win32' && command===npm,...options});
+  const r=spawnSync(command,args,{encoding:'utf8',shell:process.platform==='win32' && (command===npm || command===pnpm),...options});
   assert.equal(r.status,0,`${command} failed:\n${r.stdout}\n${r.stderr}`);
   return r.stdout;
 }
 const digest=b=>createHash('sha256').update(b).digest('hex');
 try {
-  const result=JSON.parse(run(npm,['pack','--ignore-scripts','--json','--cache',join(temporary,'cache'),'--pack-destination',temporary]));
-  const entry=result[0];
+  const entry=JSON.parse(run(pnpm,['--config.ignore-scripts=true','pack','--json','--pack-destination',temporary]));
   const expected=['LICENSE','README.md','README.zh-CN.md','THIRD_PARTY_NOTICES','dist/ds-search.mjs','package.json'].sort();
   assert.deepEqual(entry.files.map(f=>f.path).sort(),expected);
-  const tarball=join(temporary,entry.filename);
+  const tarball=resolve(temporary,entry.filename);
   const metadata=JSON.parse(run('tar',['-xOf',tarball,'package/package.json']));
   assert.equal(metadata.name,'@fradeet/deepseek-search');
   assert.equal(metadata.version,JSON.parse(readFileSync('package.json','utf8')).version);
@@ -43,7 +43,7 @@ try {
     {cwd:temporary,env:{...env,DEEPSEEK_API_KEY:'dummy-test-key'}});
   assert.equal(JSON.parse(response).count,1);
   // Preserve the exact locally accepted archive; real publishing requires owner authorization.
-  const destination=resolve('dist',entry.filename);cpSync(tarball,destination);
+  const destination=resolve('dist',`${metadata.name.replace('@','').replace('/','-')}-${metadata.version}.tgz`);cpSync(tarball,destination);
   console.log(`Package verified offline: ${metadata.name}@${metadata.version}; ${expected.length} files; ${destination}`);
   console.log(`Tarball SHA-256: ${digest(readFileSync(tarball))}`);
 } finally { rmSync(temporary,{recursive:true,force:true}); }

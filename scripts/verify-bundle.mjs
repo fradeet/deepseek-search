@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
+import { readFile, access } from 'node:fs/promises';
 import { isBuiltin } from 'node:module';
 import { spawnSync } from 'node:child_process';
 const hash = b => createHash('sha256').update(b).digest('hex');
 const pkg=JSON.parse(await readFile('package.json','utf8'));
-const lock=JSON.parse(await readFile('package-lock.json','utf8'));
+// CI's frozen pnpm install verifies manifest/lock synchronization.
+await access('pnpm-lock.yaml');
+assert.equal(pkg.packageManager, 'pnpm@10.34.5');
 assert.equal(pkg.name,'@fradeet/deepseek-search');
-assert.equal(lock.name,pkg.name); assert.equal(lock.packages[''].name,pkg.name);
-assert.equal(lock.version,pkg.version); assert.equal(lock.packages[''].version,pkg.version);
 assert.deepEqual(pkg.publishConfig,{access:'public',registry:'https://registry.npmjs.org/'});
 assert.equal(pkg.repository.url,'git+https://github.com/fradeet/deepseek-search.git');
 assert.deepEqual(pkg.bin,{'ds-search':'./dist/ds-search.mjs'});

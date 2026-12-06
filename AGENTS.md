@@ -4,6 +4,9 @@
 run the relevant checks after each phase, and maintain its checklist. Record
 technical deviations and release gates in `docs/IMPLEMENTATION.md`.
 
+- Use pinned pnpm 10.34.5 and pnpm-lock.yaml; frozen installs in CI. Allow only
+  esbuild dependency build scripts. npm remains the public registry/distribution
+  format and the OIDC publication client; do not restore package-lock.json.
 - Single TypeScript source, single bundled ESM CLI, identical npm and Skill bytes.
   Node >=22; Commander, Zod 4, native fetch, esbuild, node:test. No public SDK.
 - Schema first: Zod validates CLI/env/config/API/output boundaries; derive types

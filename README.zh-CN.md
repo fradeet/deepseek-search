@@ -132,13 +132,16 @@ unset 不存在的键成功；POSIX 权限 0600。config show/doctor 默认 Mark
 
 ## 开发与发布
 
+开发使用 `packageManager` 固定的 **pnpm 10.34.5** 与 `pnpm-lock.yaml`；
+运行以下命令前先安装该版本 pnpm。
+
 ```sh
-npm ci
-npm run typecheck
-npm run build
-npm test
-npm run verify:bundle
-npm pack --dry-run
+pnpm install --frozen-lockfile
+pnpm run typecheck
+pnpm run build
+pnpm test
+pnpm run verify:bundle
+pnpm pack --dry-run
 node scripts/verify-package.mjs
 ```
 

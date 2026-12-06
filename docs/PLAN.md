@@ -1,5 +1,7 @@
 # deepseek-search — 开发实施计划
 
+> 用户授权更新（2026-12-06）：开发、安装、构建与打包改用 pnpm 10.34.5 和 pnpm-lock.yaml；保留 npm registry、公开安装方式及 npm OIDC 发布协议。
+
 > 状态：本地实现与发布准备已完成；真实 API、远程 CI 与正式发布门槛见 docs/IMPLEMENTATION.md。目标版本：0.1.0。官方 API 文档核对日期：2026-12-06。
 > 本文件供代码助手直接执行，作为首版需求、接口契约、工程约束与验收标准。不是已经实现的代码，也不授权实际发布、创建远程仓库或发起付费 API 请求。
 
@@ -101,7 +103,8 @@ deepseek-search/
 ├── AGENTS.md
 ├── PLAN.md
 ├── package.json
-├── package-lock.json
+├── pnpm-lock.yaml
+├── pnpm-workspace.yaml
 ├── tsconfig.json
 ├── README.md
 ├── README.zh-CN.md
@@ -500,6 +503,7 @@ node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
 {
   "name": "@fradeet/deepseek-search",
   "version": "0.1.0",
+  "packageManager": "pnpm@10.34.5",
   "type": "module",
   "bin": { "ds-search": "./dist/ds-search.mjs" },
   "engines": { "node": ">=22" },
@@ -520,14 +524,14 @@ node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
     "typecheck": "tsc --noEmit",
     "test": "node --test",
     "verify:bundle": "node scripts/verify-bundle.mjs",
-    "prepack": "npm run typecheck && npm run build && npm run verify:bundle"
+    "prepack": "pnpm run typecheck && pnpm run build && pnpm run verify:bundle"
   }
 }
 ```
 
-示例省略具体 devDependencies；实现时补齐。Commander/Zod 作为构建时依赖置于 devDependencies，不声明公开 exports/main SDK。`test` 脚本必须根据实际 TypeScript 测试方案调整，不能假设 Node 22 的所有小版本默认支持直接运行 TS；可用 tsc 编译测试到隔离目录后调用 `node --test`，或选择其他经验证的方案。npm tarball 仅分发 CLI 与必要文档，不分发 Skill 源文件；不含密钥、源码映射或 node_modules。通过 `npm pack` 和本地 tarball 安装测试验证实际 bin 链接。
+示例省略具体 devDependencies；实现时补齐。Commander/Zod 作为构建时依赖置于 devDependencies，不声明公开 exports/main SDK。`test` 脚本必须根据实际 TypeScript 测试方案调整，不能假设 Node 22 的所有小版本默认支持直接运行 TS；可用 tsc 编译测试到隔离目录后调用 `node --test`，或选择其他经验证的方案。npm tarball 仅分发 CLI 与必要文档，不分发 Skill 源文件；不含密钥、源码映射或 node_modules。通过 `pnpm pack` 和本地 tarball 安装测试验证实际 bin 链接。
 
-包名与 CLI/Skill 名称独立：npm 包名固定为 `@fradeet/deepseek-search`，CLI bin 仍为 `ds-search`，Skill name 仍为 `deepseek-search`。生成或更新 package-lock.json 时同步根包名称及版本，不得遗留旧的无 Scope 包名。不得将包设为 `private: true`，不得发布无 Scope 的 `deepseek-search` 包。
+包名与 CLI/Skill 名称独立：npm 包名固定为 `@fradeet/deepseek-search`，CLI bin 仍为 `ds-search`，Skill name 仍为 `deepseek-search`。pnpm-lock.yaml 固定依赖版本，package.json 保持根包名称及版本，不得遗留旧的无 Scope 包名。不得将包设为 `private: true`，不得发布无 Scope 的 `deepseek-search` 包。
 
 ### 11.3 GitHub / skills.sh
 
@@ -549,7 +553,7 @@ node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
 **Scoped Public Package 发布步骤（实际操作须另行授权）：**
 
 1. 确认 `fradeet` 为可用的 npm 个人或组织 Scope，操作者拥有创建/发布 `@fradeet/deepseek-search` 的权限；确认 GitHub 仓库 `fradeet/deepseek-search` 为公开仓库且操作者有相应权限。可用 `npm whoami` 与 `npm view @fradeet/deepseek-search --registry=https://registry.npmjs.org/` 辅助检查；查询不到包不代表具备发布权限。若存在同名包，先核实所有权及目标版本是否尚未发布，不自行改名或覆盖。
-2. 运行 `npm ci`、`npm run typecheck`、`npm test`、`npm run build`、`npm run verify:bundle`、`npm pack --dry-run`，再生成 tarball 并验证其中的 package.json、文件清单、bin、许可证、构建产物哈希、无外部运行时依赖。保留经验证的 tarball，发布同一份文件，避免重新构建产生差异。
+2. 运行 `pnpm install --frozen-lockfile`、`pnpm run typecheck`、`pnpm test`、`pnpm run build`、`pnpm run verify:bundle`、`pnpm pack --dry-run`，再生成 tarball 并验证其中的 package.json、文件清单、bin、许可证、构建产物哈希、无外部运行时依赖。保留经验证的 tarball，发布同一份文件，避免重新构建产生差异。
 3. 若首次发布时尚无可配置 Trusted Publisher 的包设置，所有者授权后可用 `npm login`、`npm whoami` 完成身份验证，并按 npm 当前 2FA 要求执行 `npm publish <已验收的-tarball.tgz> --access public --registry=https://registry.npmjs.org/`。首次公开发布不能省略 public 访问约束；package.json 的 publishConfig 同时明确 public 与官方 registry。若已配置可用的 Trusted Publisher，则优先使用 CI 发布。
 4. 后续版本优先采用 npm Trusted Publishing/OIDC。npm 包设置应关联 GitHub owner `fradeet`、repository `deepseek-search`、workflow 文件名 `release.yml`（如使用 GitHub Environment 则名称也必须匹配）。发布任务使用 GitHub-hosted runner、`id-token: write`、最小必要仓库权限及支持 OIDC 的 Node/npm 版本（官方当前要求 Node >= 22.14.0、npm >= 11.5.1；不改变 CLI 的 Node >= 22 运行要求）。按 npm 设置选择允许的发布操作，验证配置后才启用自动发布；不使用长期发布 token，不静默回退至 token 鉴权。公开仓库与公开包使用 OIDC 发布时按 npm 规则生成 provenance。
 5. 发布 workflow 只允许目标仓库的明确授权发布任务，校验 tag、版本、包名、registry、public access 与构建一致性。PR 和普通 CI 只做测试与打包，不发布。首次配置、发布权限或 OIDC 不满足时报告阻碍，不绕过鉴权。
@@ -593,7 +597,7 @@ node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
 
 - [x] 编写 README.md、README.zh-CN.md、CHANGELOG.md，记录安装、配置、计费、输出和故障排查；安装示例统一使用 `npm install -g @fradeet/deepseek-search` 与 `npx skills add fradeet/deepseek-search --skill deepseek-search`。
 - [x] CI 在 Node 22（最低兼容版本）及较新支持版本运行，覆盖 Linux/macOS/Windows；检查测试、类型、生成文件陈旧、许可证与安全依赖。
-- [x] npm pack、检查 tarball 中的 scoped 包名、public/registry 配置、仓库元数据及 bin；离线本地安装与 `ds-search` 执行测试。
+- [x] pnpm pack、检查 tarball 中的 scoped 包名、public/registry 配置、仓库元数据及 bin；离线本地安装与 `ds-search` 执行测试。
 - [x] 本地或临时环境验证 skills 安装器可发现并安装完整目录；记录实际验证方式和结果。
 - [x] 编写发布 workflow，默认不触发真实发布；验证 scoped 公开发布配置、OIDC 绑定参数、`fradeet` Scope 发布权限、目标仓库权限及 skills.sh 收录流程。
 - [x] 汇总测试结果、尚未真实 API 验证的内容与发布阻碍；等待正式发布授权。
@@ -620,9 +624,9 @@ node "$SCRIPT" search 'Node.js' -n 5 -f json -o results.json && \
 
 验收标准：
 
-- `npm ci`（开发阶段）、`npm run typecheck`、`npm test`、`npm run build`、`npm run verify:bundle` 全部通过；无未处理异常或未经说明的跳过测试。
+- `pnpm install --frozen-lockfile`（开发阶段）、`pnpm run typecheck`、`pnpm test`、`pnpm run build`、`pnpm run verify:bundle` 全部通过；无未处理异常或未经说明的跳过测试。
 - npm tarball 安装后 `ds-search --version` 正常；Skill 脱离仓库单独复制后 `node <script> --version` 及模拟 Search/Fetch 正常；二者版本及产物哈希一致。
-- package.json、package-lock.json 和 tarball 根包名称均为 `@fradeet/deepseek-search`；publishConfig 为 public、官方 registry，repository 指向 `fradeet/deepseek-search`；CLI bin 与 Skill name 不变。双语 README、发布 workflow、安装说明均无旧无 Scope 包名或 OWNER 占位符。
+- package.json 和 tarball 根包名称均为 `@fradeet/deepseek-search`；publishConfig 为 public、官方 registry，repository 指向 `fradeet/deepseek-search`；CLI bin 与 Skill name 不变。双语 README、发布 workflow、安装说明均无旧无 Scope 包名或 OWNER 占位符。
 - 发布 workflow 的仓库、版本、访问级别与 OIDC 配置符合第 11.4 节；首次发布与后续发布步骤均有文档。未经授权仅做本地打包和配置检查；实际公开访问、registry 安装和远程 Skill 安装属于正式发布后的独立验收。
 - 搜索正文参数不存在，普通 Search JSON 无 content，任何 Search 请求 need_content 为 false。
 - 无额外 npm 运行时依赖，Skill 无需全局 CLI，不需要 jq。

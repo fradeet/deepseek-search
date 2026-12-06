@@ -60,7 +60,7 @@ Stream cancellation can reject according to Node's documented Web Streams API
 Cancellation cleanup failures therefore do not replace an already-known HTTP
 error or size-limit classification; a rejecting-stream test covers this case.
 
-## Final local Definition of Done review (2026-12-06)
+## Original npm-based acceptance (2026-12-06; superseded by pnpm migration below)
 
 - Section 12 phases A–E implemented in sequence; phase checks passed before
   advancing. Initial foundation: 2 tests; contracts/client: 20; full CLI: 30;
@@ -130,3 +130,46 @@ OIDC publisher/environment, live paid API compatibility (separate authorization)
 and post-publication registry installation/remote Skill discovery/indexing.
 These are unverified, not failed or silently skipped tests. No paid API calls,
 npm publish, remote pushes, releases or account changes were performed.
+
+
+## Authorized pnpm migration (2026-12-06)
+
+User requested switching to pnpm. Development now uses pnpm 10.34.5, pinned in
+package.json, with pnpm-lock.yaml imported from the original lockfile. All five
+direct dependency versions remain unchanged. package-lock.json was removed.
+The project .npmrc fixes the official registry; pnpm-workspace.yaml permits only
+esbuild's required dependency build script. No global user settings were changed.
+
+Prepack, development documentation, plan commands, CI installation/cache/audit
+and release preparation now use pnpm. Frozen installs check manifest/lockfile
+synchronization; the bundle verifier checks that the pnpm lockfile and exact
+packageManager pin exist. pnpm lockfiles record importer dependencies, not a
+root package name/version as npm lockfiles did; package identity remains checked
+in package.json and the packed manifest. No production CLI or output contract
+changed. Public npm consumer installation and npm's guarded OIDC publication
+client remain part of the existing distribution contract.
+
+The package verifier consumes pnpm pack's JSON object (not npm pack's array),
+handles its absolute filename, verifies the same six-file archive, and performs
+an offline npm global installation to prove public consumer compatibility.
+`--config.ignore-scripts=true` skips redundant prepack execution only inside
+that verifier; `pnpm pack --dry-run` separately exercised the real prepack hook.
+
+Verification after migration:
+
+- `pnpm install --frozen-lockfile` and offline frozen re-install passed.
+- `pnpm run typecheck`, `pnpm run build`, `pnpm test`,
+  `pnpm run verify:bundle`, `pnpm pack --dry-run` and the package verifier passed.
+- All 37 tests pass on Node 24.16.0 and Node 22.0.0, no skips.
+- `pnpm audit --audit-level=high --registry=https://registry.npmjs.org/` reports
+  no known vulnerabilities (includes the bundled development dependencies).
+- Bundle SHA-256 (dist and Skill):
+  `ce1eec6036916480394d08e715daf9d9bd3e7f19720bc95b80554410f042a956`.
+  esbuild now records pnpm's virtual-store source paths in generated comments,
+  so the bundle hash differs from the original npm build; both channels match.
+- Updated preserved tarball: `dist/fradeet-deepseek-search-0.1.0.tgz`, SHA-256
+  `ec687d8d1e3fc39d79158cad26ad5de759076321c6af00ae9c90dce806698366`.
+
+Official references: https://pnpm.io/10.x/cli/pack and
+https://pnpm.io/10.x/settings#onlybuiltdependencies. Publishing and remote CI
+remain unexecuted; all previously recorded external release gates still apply.
